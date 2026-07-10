@@ -9,9 +9,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ./despliegue_2-main
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -23,6 +20,7 @@ jobs:
 
       - name: Validate PHP syntax
         run: |
+          cd despliegue_2-main
           echo "Validando sintaxis PHP..."
           find . -name "*.php" -not -path "./vendor/*" -exec php -l {} \;
 
@@ -30,10 +28,19 @@ jobs:
         uses: docker/setup-buildx-action@v3
 
       - name: Build Docker image
-        run: docker build -t micv-app .
+        run: |
+          cd despliegue_2-main
+          docker build -t micv-app .
+
+      - name: Generate .env from example
+        run: |
+          cd despliegue_2-main
+          cp .env.example .env
+          ls -la
 
       - name: Bring up docker-compose and check health
         run: |
+          cd despliegue_2-main
           docker compose up -d --build
           sleep 8
           if ! curl -sSf http://localhost:8080/health; then
